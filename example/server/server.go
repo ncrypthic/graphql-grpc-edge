@@ -3,13 +3,12 @@ package server
 import (
 	"context"
 
-	"github.com/golang/protobuf/ptypes/duration"
-	"github.com/golang/protobuf/ptypes/empty"
-	"github.com/golang/protobuf/ptypes/timestamp"
-	"github.com/golang/protobuf/ptypes/wrappers"
 	"github.com/ncrypthic/graphql-grpc-edge/example/grpc/sample"
 	"github.com/opentracing/opentracing-go"
+	"google.golang.org/protobuf/types/known/durationpb"
 	"google.golang.org/protobuf/types/known/emptypb"
+	"google.golang.org/protobuf/types/known/timestamppb"
+	"google.golang.org/protobuf/types/known/wrapperspb"
 )
 
 type HelloServer struct {
@@ -46,37 +45,37 @@ func (h *HelloServer) HelloQuery(ctx context.Context, req *sample.Test) (*sample
 	return req, nil
 }
 
-func (h *HelloServer) GetGreeting(ctx context.Context, req *sample.Hello) (*empty.Empty, error) {
+func (h *HelloServer) GetGreeting(ctx context.Context, req *sample.Hello) (*emptypb.Empty, error) {
 	span, ctx := opentracing.StartSpanFromContext(ctx, "SetGreeting")
 	defer span.Finish()
 	return &emptypb.Empty{}, nil
 }
 
-func (h *HelloServer) SetDuration(ctx context.Context, req *duration.Duration) (*duration.Duration, error) {
+func (h *HelloServer) SetDuration(ctx context.Context, req *durationpb.Duration) (*durationpb.Duration, error) {
 	span, ctx := opentracing.StartSpanFromContext(ctx, "SetGreeting")
 	defer span.Finish()
 	return req, nil
 }
 
-func (h *HelloServer) SetTimestamp(ctx context.Context, req *timestamp.Timestamp) (*timestamp.Timestamp, error) {
+func (h *HelloServer) SetTimestamp(ctx context.Context, req *timestamppb.Timestamp) (*timestamppb.Timestamp, error) {
 	span, ctx := opentracing.StartSpanFromContext(ctx, "SetGreeting")
 	defer span.Finish()
 	return req, nil
 }
 
-func (h *HelloServer) SetInt32Value(ctx context.Context, req *wrappers.Int32Value) (*wrappers.Int32Value, error) {
+func (h *HelloServer) SetInt32Value(ctx context.Context, req *wrapperspb.Int32Value) (*wrapperspb.Int32Value, error) {
 	span, ctx := opentracing.StartSpanFromContext(ctx, "SetGreeting")
 	defer span.Finish()
 	return req, nil
 }
 
-func (h *HelloServer) SetBoolValue(ctx context.Context, req *wrappers.BoolValue) (*wrappers.BoolValue, error) {
+func (h *HelloServer) SetBoolValue(ctx context.Context, req *wrapperspb.BoolValue) (*wrapperspb.BoolValue, error) {
 	span, ctx := opentracing.StartSpanFromContext(ctx, "SetGreeting")
 	defer span.Finish()
 	return req, nil
 }
 
-func (h *HelloServer) SetStringValue(ctx context.Context, req *wrappers.StringValue) (*wrappers.StringValue, error) {
+func (h *HelloServer) SetStringValue(ctx context.Context, req *wrapperspb.StringValue) (*wrapperspb.StringValue, error) {
 	span, ctx := opentracing.StartSpanFromContext(ctx, "SetGreeting")
 	defer span.Finish()
 	return req, nil

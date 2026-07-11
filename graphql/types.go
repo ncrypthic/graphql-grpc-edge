@@ -7,10 +7,10 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/golang/protobuf/ptypes/duration"
-	"github.com/golang/protobuf/ptypes/timestamp"
 	. "github.com/graphql-go/graphql"
 	"github.com/graphql-go/graphql/language/ast"
+	"google.golang.org/protobuf/types/known/durationpb"
+	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 var (
@@ -32,9 +32,9 @@ func parseEmptyLiteral(valueAST ast.Value) interface{} {
 
 func parseTimestampValue(value interface{}) interface{} {
 	switch t := value.(type) {
-	case timestamp.Timestamp:
+	case timestamppb.Timestamp:
 		return time.Unix(t.GetSeconds(), int64(t.GetNanos()))
-	case *timestamp.Timestamp:
+	case *timestamppb.Timestamp:
 		return time.Unix(t.GetSeconds(), int64(t.GetNanos()))
 	default:
 		return fmt.Errorf("Invalid DateTime value: %#v", value)
@@ -43,10 +43,10 @@ func parseTimestampValue(value interface{}) interface{} {
 
 func serializeTimestampValue(value interface{}) interface{} {
 	switch t := value.(type) {
-	case timestamp.Timestamp:
+	case timestamppb.Timestamp:
 		ti := time.Unix(t.GetSeconds(), int64(t.GetNanos()))
 		return ti.Format(jsISOString)
-	case *timestamp.Timestamp:
+	case *timestamppb.Timestamp:
 		ti := time.Unix(t.GetSeconds(), int64(t.GetNanos()))
 		return ti.Format(jsISOString)
 	default:
@@ -61,7 +61,7 @@ func parseTimestampLiteral(valueAST ast.Value) interface{} {
 	}
 	seconds := time.Duration(date.UnixNano()) / time.Second
 	nanos := int32(time.Duration(date.UnixNano()) - (time.Duration(seconds) * time.Second))
-	return timestamp.Timestamp{
+	return timestamppb.Timestamp{
 		Seconds: int64(seconds),
 		Nanos:   nanos,
 	}
@@ -69,10 +69,10 @@ func parseTimestampLiteral(valueAST ast.Value) interface{} {
 
 func parseDurationValue(value interface{}) interface{} {
 	switch t := value.(type) {
-	case duration.Duration:
+	case durationpb.Duration:
 		d := (time.Duration(t.GetSeconds()) * time.Second) + time.Duration(t.GetNanos())
 		return d.String()
-	case *duration.Duration:
+	case *durationpb.Duration:
 		d := (time.Duration(t.GetSeconds()) * time.Second) + time.Duration(t.GetNanos())
 		return d.String()
 	default:
@@ -82,10 +82,10 @@ func parseDurationValue(value interface{}) interface{} {
 
 func serializeDurationValue(value interface{}) interface{} {
 	switch t := value.(type) {
-	case duration.Duration:
+	case durationpb.Duration:
 		d := (time.Duration(t.GetSeconds()) * time.Second) + time.Duration(t.GetNanos())
 		return d.String()
-	case *duration.Duration:
+	case *durationpb.Duration:
 		d := (time.Duration(t.GetSeconds()) * time.Second) + time.Duration(t.GetNanos())
 		return d.String()
 	default:
@@ -98,7 +98,7 @@ func parseDurationLiteral(valueAST ast.Value) interface{} {
 	if err != nil {
 		return err
 	}
-	return duration.Duration{
+	return durationpb.Duration{
 		Seconds: int64(raw.Seconds()),
 		Nanos:   int32(raw.Nanoseconds()),
 	}
