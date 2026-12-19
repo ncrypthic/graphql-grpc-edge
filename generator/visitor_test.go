@@ -2,7 +2,6 @@ package generator
 
 import (
 	"fmt"
-	"io/ioutil"
 	"os"
 	"os/exec"
 	"strings"
@@ -43,7 +42,7 @@ func TestMain(m *testing.M) {
 	if err != nil {
 		panic(fmt.Errorf("failed to generate protobuf descriptor: %s, %q", err.Error(), strings.Join(gengocmd.Args, " ")))
 	}
-	b, err := ioutil.ReadFile("./test.pb.descriptor")
+	b, err := os.ReadFile("./test.pb.descriptor")
 	if err != nil {
 		panic(fmt.Errorf("failed to parse proto descriptor: %w", err))
 	}

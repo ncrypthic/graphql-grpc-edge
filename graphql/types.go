@@ -22,15 +22,15 @@ const (
 	jsISOString string = "2006-01-02T15:04:05.999Z07:00"
 )
 
-func parseEmptyValue(interface{}) interface{} {
+func parseEmptyValue(_ any) any {
 	return nil
 }
 
-func parseEmptyLiteral(valueAST ast.Value) interface{} {
+func parseEmptyLiteral(valueAST ast.Value) any {
 	return nil
 }
 
-func parseTimestampValue(value interface{}) interface{} {
+func parseTimestampValue(value any) any {
 	switch t := value.(type) {
 	case timestamppb.Timestamp:
 		return time.Unix(t.GetSeconds(), int64(t.GetNanos()))
@@ -41,7 +41,7 @@ func parseTimestampValue(value interface{}) interface{} {
 	}
 }
 
-func serializeTimestampValue(value interface{}) interface{} {
+func serializeTimestampValue(value any) any {
 	switch t := value.(type) {
 	case timestamppb.Timestamp:
 		ti := time.Unix(t.GetSeconds(), int64(t.GetNanos()))
@@ -54,7 +54,7 @@ func serializeTimestampValue(value interface{}) interface{} {
 	}
 }
 
-func parseTimestampLiteral(valueAST ast.Value) interface{} {
+func parseTimestampLiteral(valueAST ast.Value) any {
 	date, err := time.Parse(jsISOString, valueAST.GetValue().(string))
 	if err != nil {
 		return err
@@ -67,7 +67,7 @@ func parseTimestampLiteral(valueAST ast.Value) interface{} {
 	}
 }
 
-func parseDurationValue(value interface{}) interface{} {
+func parseDurationValue(value any) any {
 	switch t := value.(type) {
 	case durationpb.Duration:
 		d := (time.Duration(t.GetSeconds()) * time.Second) + time.Duration(t.GetNanos())
@@ -80,7 +80,7 @@ func parseDurationValue(value interface{}) interface{} {
 	}
 }
 
-func serializeDurationValue(value interface{}) interface{} {
+func serializeDurationValue(value any) any {
 	switch t := value.(type) {
 	case durationpb.Duration:
 		d := (time.Duration(t.GetSeconds()) * time.Second) + time.Duration(t.GetNanos())
@@ -93,7 +93,7 @@ func serializeDurationValue(value interface{}) interface{} {
 	}
 }
 
-func parseDurationLiteral(valueAST ast.Value) interface{} {
+func parseDurationLiteral(valueAST ast.Value) any {
 	raw, err := time.ParseDuration(valueAST.GetValue().(string))
 	if err != nil {
 		return err
@@ -104,7 +104,7 @@ func parseDurationLiteral(valueAST ast.Value) interface{} {
 	}
 }
 
-func parseBytesValue(val interface{}) interface{} {
+func parseBytesValue(val any) any {
 	b, ok := val.([]byte)
 	if !ok {
 		return errors.New("invalid bytes input value")
@@ -112,7 +112,7 @@ func parseBytesValue(val interface{}) interface{} {
 	return b
 }
 
-func parseBytesLiteral(valueAST ast.Value) interface{} {
+func parseBytesLiteral(valueAST ast.Value) any {
 	s, ok := valueAST.GetValue().(string)
 	if !ok {
 		return errors.New("invalid bytes input value")
@@ -124,7 +124,7 @@ func parseBytesLiteral(valueAST ast.Value) interface{} {
 	return b
 }
 
-func serializeBytesValue(value interface{}) interface{} {
+func serializeBytesValue(value any) any {
 	b, ok := value.([]byte)
 	if !ok {
 		return errors.New("invalid bytes value")
@@ -132,12 +132,12 @@ func serializeBytesValue(value interface{}) interface{} {
 	return base64.StdEncoding.EncodeToString(b)
 }
 
-func parseJSONValue(val interface{}) interface{} {
+func parseJSONValue(val any) any {
 	return val
 }
 
-func parseJSONLiteral(valueAST ast.Value) interface{} {
-	m := make(map[string]interface{})
+func parseJSONLiteral(valueAST ast.Value) any {
+	m := make(map[string]any)
 	switch t := valueAST.GetValue().(type) {
 	case string:
 		err := json.Unmarshal([]byte(t), &m)
@@ -153,7 +153,7 @@ func parseJSONLiteral(valueAST ast.Value) interface{} {
 	return m
 }
 
-func serializeJSONValue(value interface{}) interface{} {
+func serializeJSONValue(value any) any {
 	_, err := json.Marshal(value)
 	if err != nil {
 		return err

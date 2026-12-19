@@ -75,7 +75,7 @@ var (
 type Printer interface {
 	Enter()
 	Exit()
-	P(...interface{}) Printer
+	P(...any) Printer
 }
 
 type Visitor interface {
@@ -111,8 +111,8 @@ func (v *visitor) Exit() {
 	v.indent = v.indent[1:]
 }
 
-func (v *visitor) P(data ...interface{}) Printer {
-	output := []interface{}{strings.Join(v.indent, "")}
+func (v *visitor) P(data ...any) Printer {
+	output := []any{strings.Join(v.indent, "")}
 	output = append(output, data...)
 	v.GeneratedFile.P(output...)
 	return v
@@ -223,17 +223,20 @@ func (v *visitor) VisitField(symbol *Symbol, p *protogen.Field, typ GQLType) {
 	isList := p.Desc.IsList()
 	isEnum := p.Enum != nil
 	isMap := p.Desc.IsMap()
+	isOneOf := p.Desc.Message().Oneofs().Len() > 0
 	switch {
 	case isMap:
 		v.visitMapField(symbol, p, typ)
 	case isEnum:
 		v.visitEnumField(symbol, p, typ, isList)
+	case isOneOf:
+		v.visitOneOfField(symbol, p, typ, isList)
 	default:
 		v.visitGeneralField(symbol, p, typ, isList)
 	}
 }
 
-func (v *visitor) visitEnumField(symbol *Symbol, p *protogen.Field, typ GQLType, isList bool) {
+func (v *visitor) visitEnumField(_ *Symbol, p *protogen.Field, typ GQLType, isList bool) {
 	fieldType := v.getEdgeType(p.Desc.Kind(), p.GoIdent, p, typ)
 	gqlField := goIdent(graphqlImport, "Field")
 	gqlList := goIdent(graphqlImport, "NewList")
@@ -269,7 +272,7 @@ func (v *visitor) visitEnumField(symbol *Symbol, p *protogen.Field, typ GQLType,
 	v.P("},")
 }
 
-func (v *visitor) visitOneOfField(symbol *Symbol, p *protogen.Field, typ GQLType, isList bool) {
+func (v *visitor) visitOneOfField(_ *Symbol, p *protogen.Field, typ GQLType, isList bool) {
 	fieldType := v.getEdgeType(p.Desc.Kind(), p.GoIdent, p, typ)
 	gqlField := goIdent(graphqlImport, "Field")
 	gqlList := goIdent(graphqlImport, "NewList")
@@ -296,7 +299,7 @@ func (v *visitor) visitOneOfField(symbol *Symbol, p *protogen.Field, typ GQLType
 	v.P("},")
 }
 
-func (v *visitor) visitMapField(symbol *Symbol, p *protogen.Field, typ GQLType) {
+func (v *visitor) visitMapField(_ *Symbol, p *protogen.Field, typ GQLType) {
 	gqlField := goIdent(graphqlImport, "Field")
 	gqlJson := goIdent(edgeImport, "Scalar_JSON")
 	if typ == GQLTypeInput {
@@ -309,7 +312,7 @@ func (v *visitor) visitMapField(symbol *Symbol, p *protogen.Field, typ GQLType) 
 	v.P("},")
 }
 
-func (v *visitor) visitGeneralField(symbol *Symbol, p *protogen.Field, typ GQLType, isList bool) {
+func (v *visitor) visitGeneralField(_ *Symbol, p *protogen.Field, typ GQLType, isList bool) {
 	fieldType := v.getEdgeType(p.Desc.Kind(), p.GoIdent, p, typ)
 	gqlField := goIdent(graphqlImport, "Field")
 	gqlList := goIdent(graphqlImport, "NewList")
@@ -522,7 +525,7 @@ func (v *visitor) VisitService(symbol *Symbol, p *protogen.Service) {
 	}
 }
 
-func (v *visitor) visitMethod(symbol *Symbol, p *protogen.Method, optionName string, methodType GQLType) {
+func (v *visitor) visitMethod(_ *Symbol, p *protogen.Method, optionName string, methodType GQLType) {
 	jsonMarshal := goIdent("encoding/json", "Marshal")
 	jsonUnmarshal := goIdent("google.golang.org/protobuf/encoding/protojson", "Unmarshal")
 	gqlField := goIdent(graphqlImport, "Field")

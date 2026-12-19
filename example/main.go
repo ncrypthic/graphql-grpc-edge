@@ -15,11 +15,12 @@ import (
 	edge "github.com/ncrypthic/graphql-grpc-edge/graphql"
 	"github.com/opentracing/opentracing-go"
 	grpc "google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
 )
 
 const (
 	GRPCPort string = ":9090"
-	HTTPPort        = ":8080"
+	HTTPPort string = ":8080"
 )
 
 func main() {
@@ -38,8 +39,8 @@ func main() {
 	go grpcServer.Serve(lis)
 
 	// GraphQL Edge Server
-	grpcClient, err := grpc.Dial(GRPCPort,
-		grpc.WithInsecure(),
+	grpcClient, err := grpc.NewClient(GRPCPort,
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
 		grpc.WithUnaryInterceptor(otgrpc.OpenTracingClientInterceptor(opentracing.GlobalTracer())),
 		grpc.WithStreamInterceptor(otgrpc.OpenTracingStreamClientInterceptor(opentracing.GlobalTracer())),
 	)
@@ -55,8 +56,7 @@ func main() {
 
 	schema, err := edge.GetSchema()
 	if err != nil {
-		panic(err.Error())
-		log.Fatalf("failed to create new schema, error: %v", err)
+		log.Fatalf("failed to create new schema, error: %e", err)
 	}
 	h := handler.New(&handler.Config{
 		Schema:   schema,
